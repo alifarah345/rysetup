@@ -3,14 +3,15 @@ import Site from '../../layouts/Site.astro'
 import ServiceCards from '../../components/ServiceCards.astro'
 import FAQ from '../../components/FAQ.astro'
 import Icon from '../../components/Icon.astro'
-import {isLive, locales, pick, url} from '../../lib/content'
+import {features, isLive, locales, pick, url} from '../../lib/content'
 import {editorial} from '../../lib/cms'
 export const getStaticPaths = () => locales.map(locale => ({params:{locale}, props:{locale}}))
 const {locale} = Astro.props
 const {pages, faqs, settings} = await editorial(locale)
 const page = pages.find(item => item.slug === 'home')
 const c = (en:string, ar:string) => pick(locale,[en,ar])
-if (isLive() && (!page?.title || !page.intro || !page.serviceApproved)) throw new Error('Approve home copy and promoted services before release.')
+const offersConfirmed = features.every(feature => pages.some(item => item.slug === feature.slug && item.serviceApproved))
+if (isLive() && (!page?.title || !page.intro || !page.serviceApproved || !offersConfirmed)) throw new Error('Approve home copy and promoted services before release.')
 const description = page?.intro || c('Company formation, licensing and corporate PRO support for entrepreneurs and growing businesses across the Emirates.','دعم تأسيس الشركات والتراخيص والمعاملات الحكومية لرواد الأعمال والشركات النامية في الإمارات.')
 ---
 <Site locale={locale} title={page?.seoTitle || c('UAE business setup','تأسيس الأعمال في الإمارات')} description={page?.seoDescription || description} whatsapp={settings?.whatsapp}>
@@ -34,7 +35,7 @@ const description = page?.intro || c('Company formation, licensing and corporate
         <p>{c('From choosing a setup route to managing day-to-day requirements.', 'من اختيار مسار التأسيس إلى إدارة المتطلبات اليومية.')}</p></div>
         <a class="text-link" href={url(locale,'business-setup')}>{c('View all services','عرض جميع الخدمات')} <Icon name="diagonal" size={18} /></a>
       </div>
-      {!isLive() && <p class="draft">{c('Proposed services · Pending confirmation','خدمات مقترحة · بانتظار التأكيد')}</p>}
+      {!offersConfirmed && <p class="draft">{c('Proposed services · Pending confirmation','خدمات مقترحة · بانتظار التأكيد')}</p>}
       <ServiceCards locale={locale} editorialPages={pages} />
     </div>
   </section>

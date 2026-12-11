@@ -30,6 +30,10 @@ if (isLive() && !live) throw new Error('Set the approved lead endpoint before re
     <input type="hidden" name="quiz" value="" />
     <label>{c('Name','الاسم')}<input name="name" required maxlength="100" autocomplete="name" dir="auto" /></label>
     <label>{c('Email address','البريد الإلكتروني')}<input name="email" type="email" required maxlength="254" autocomplete="email" dir="ltr" /></label>
+    <label>{c('Mobile number (optional)','رقم الهاتف المحمول (اختياري)')}
+      <input name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="16" pattern="[+][1-9][0-9]{6,14}" aria-describedby="lead-phone-hint" />
+      <small id="lead-phone-hint">{c('Use international format without spaces, for example +971501234567.','استخدم الصيغة الدولية دون مسافات، مثل ‎+971501234567.')}</small>
+    </label>
     <label>{c('Service interest','الخدمة المطلوبة')}
       <select name="interest">{interests.map(({id,label}) => <option value={id} selected={id === slug}>{pick(locale,label)}</option>)}</select>
     </label>
@@ -67,6 +71,7 @@ if (isLive() && !live) throw new Error('Set the approved lead endpoint before re
       status.textContent = ''
       try {
         const data = new FormData(form)
+        if (!data.get('phone')) data.delete('phone')
         const hosted = form.dataset.web3forms === 'true'
         if (hosted) {
           data.set('replyto', String(data.get('email')))

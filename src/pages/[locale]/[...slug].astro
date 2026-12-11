@@ -5,21 +5,26 @@ import FAQ from '../../components/FAQ.astro'
 import LeadForm from '../../components/LeadForm.astro'
 import Quiz from '../../components/Quiz.astro'
 import {isLive, locales, pages, pick, url} from '../../lib/content'
-import {articleRoutes, editorial} from '../../lib/cms'
+import {articleLocales, articleRoutes, editorial} from '../../lib/cms'
 export const getStaticPaths = async () => {
   const articles = await articleRoutes()
   const fixed = pages.filter(entry => !isLive() || !entry.slug.startsWith('resources/'))
   const dynamic = articles.filter(slug => !fixed.some(entry => entry.slug === slug))
     .map(slug => ({slug, title:['',''] as const, intro:['',''] as const, service:false}))
-  return locales.flatMap(locale => [...fixed, ...dynamic].map(entry => ({
-    params:{locale,slug:entry.slug}, props:{locale,entry,articles},
-  })))
+  const supported = new Map(await Promise.all([...new Set([...articles, ...fixed.filter(entry => entry.slug.startsWith('resources/')).map(entry => entry.slug)])]
+    .map(async slug => [slug, await articleLocales(slug)] as const)))
+  return locales.flatMap(locale => [...fixed, ...dynamic].filter(entry => !supported.has(entry.slug) || supported.get(entry.slug)?.includes(locale))
+    .map(entry => ({
+      params:{locale,slug:entry.slug},
+      props:{locale,entry,alternates:supported.get(entry.slug),articles:articles.filter(slug => supported.get(slug)?.includes(locale))},
+    })))
+
 }
-const {locale,entry,articles} = Astro.props
+const {locale,entry,articles,alternates} = Astro.props
 const {slug} = entry
 const {pages:editorialPages,faqs,settings} = await editorial(locale)
 const page = editorialPages.find(item => item.slug === slug)
-if (isLive() && (!page?.title || !page.intro || (entry.service && !page.serviceApproved))) {
+if (isLive() && (!page?.title || !page.intro || (entry.service && !page.serviceApproved) || (['privacy','terms'].includes(slug) && !page.body))) {
   throw new Error('Approved localized content required for ' + url(locale,slug))
 }
 const c = (en:string, ar:string) => pick(locale,[en,ar])
@@ -27,20 +32,20 @@ const title = page?.title || pick(locale,entry.title)
 const intro = page?.intro || pick(locale,entry.intro)
 const related = slug === 'resources' ? [...new Set([
   ...articles,
-  ...(!isLive() ? pages.filter(item => item.slug.startsWith('resources/')).map(item => item.slug) : []),
+  ...(!isLive() && (locale === 'en' || locale === 'ar') ? pages.filter(item => item.slug.startsWith('resources/')).map(item => item.slug) : []),
 ])].map(path => ({
   path, title:editorialPages.find(item => item.slug === path)?.title ||
     pick(locale,pages.find(item => item.slug === path)!.title),
 })) : []
 ---
-<Site locale={locale} slug={slug} title={page?.seoTitle || title} description={page?.seoDescription || intro} whatsapp={settings?.whatsapp}>
+<Site locale={locale} slug={slug} alternates={alternates} title={page?.seoTitle || title} description={page?.seoDescription || intro} whatsapp={settings?.whatsapp}>
   <section class="inner-hero"><div class="shell">
     <a href={url(locale)}>{c('Home','الرئيسية')}</a>
     <h1>{title}</h1>
     <p class="intro">{intro}</p>
   </div></section>
   <section class="section"><div class="shell">
-    {entry.service && !isLive() && <p class="draft">{c('Proposed service · Pending confirmation','خدمة مقترحة · بانتظار التأكيد')}</p>}
+    {entry.service && !page?.serviceApproved && <p class="draft">{c('Proposed service · Pending confirmation','خدمة مقترحة · بانتظار التأكيد')}</p>}
     {page?.body && <div class="editorial-body">{page.body}</div>}
     {slug === 'business-setup' && <ServiceCards locale={locale} editorialPages={editorialPages} />}
     {slug === 'faq' && <FAQ locale={locale} entries={faqs} />}

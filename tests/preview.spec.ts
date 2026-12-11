@@ -3,6 +3,7 @@ import {expect, test} from '@playwright/test'
 test('Arabic language toggle keeps the equivalent page and supports mobile navigation', async ({page}) => {
   await page.setViewportSize({width:390,height:844})
   await page.goto('/en/pro-services/')
+  await page.locator('.language-picker summary').click()
   await page.getByRole('link',{name:'العربية'}).click()
   await expect(page).toHaveURL(/\/ar\/pro-services\/$/)
   await expect(page.locator('html')).toHaveAttribute('dir','rtl')
@@ -27,6 +28,7 @@ test('quiz hands off preferences and a sample consultation is accepted', async (
   await expect(page.locator('#quiz-context')).toBeVisible()
   await page.getByLabel('Name',{exact:true}).fill('Sample Only')
   await page.getByLabel('Email address').fill('sample@example.com')
+  await page.getByLabel('Mobile number (optional)').fill('+971501234567')
   await page.getByRole('checkbox').check()
   await page.getByRole('button',{name:'Send Inquiry'}).click()
   await expect(page.getByRole('status')).toHaveText('Sample inquiry accepted by the preview endpoint.')

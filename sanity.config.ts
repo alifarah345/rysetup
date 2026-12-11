@@ -1,5 +1,6 @@
 import {createElement} from 'react'
 import {defineConfig, defineField, defineType} from 'sanity'
+import {structureTool} from 'sanity/structure'
 
 const translation = defineType({
   name:'translation', title:'Localized copy', type:'object',
@@ -23,6 +24,8 @@ const page = defineType({
         value?.current && /^[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(value.current) ? true : 'Use lowercase route segments separated by slashes.')}),
     defineField({name:'en',title:'English',type:'translation',validation:Rule => Rule.required()}),
     defineField({name:'ar',title:'العربية',type:'translation',validation:Rule => Rule.required()}),
+    defineField({name:'zh',title:'简体中文',type:'translation'}),
+    defineField({name:'ru',title:'Русский',type:'translation'}),
     defineField({name:'approved',title:'Approved for use on website',type:'boolean',initialValue:false}),
     defineField({name:'serviceApproved',title:'Owner confirmed service offer',type:'boolean',initialValue:false}),
   ],
@@ -34,6 +37,8 @@ const faq = defineType({
   fields:[
     defineField({name:'en',title:'English (title = question, intro = answer)',type:'translation',validation:Rule => Rule.required()}),
     defineField({name:'ar',title:'العربية (العنوان = السؤال، المقدمة = الإجابة)',type:'translation',validation:Rule => Rule.required()}),
+    defineField({name:'zh',title:'简体中文',type:'translation'}),
+    defineField({name:'ru',title:'Русский',type:'translation'}),
     defineField({name:'approved',title:'Approved for use on website',type:'boolean',initialValue:false}),
   ],
   preview:{select:{title:'en.title'}},
@@ -52,5 +57,6 @@ export default defineConfig({
   name:'rysetup', title:'Rukn Al Yaqeen',
   projectId:process.env.SANITY_STUDIO_PROJECT_ID || '',
   dataset:process.env.SANITY_STUDIO_DATASET || '',
+  plugins:[structureTool()],
   schema:{types:[translation,page,faq,settings]},
 })
