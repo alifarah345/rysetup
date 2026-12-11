@@ -9,21 +9,30 @@ const c = (en:string, ar:string) => pick(locale,[en,ar])
 {enabled && <>
   <section class="analytics-choice" id="analytics-choice" data-container={container} aria-labelledby="analytics-title" hidden>
     <h2 id="analytics-title">{c('Analytics preferences','تفضيلات التحليلات')}</h2>
-    <p>{c('Allow optional analytics to help us understand how the site is used.','اسمح بالتحليلات الاختيارية لمساعدتنا على فهم كيفية استخدام الموقع.')} <a href={url(locale,'privacy')}>{c('Privacy policy','سياسة الخصوصية')}</a></p>
+    <p>{c('We use optional analytics to improve the site.','نستخدم تحليلات اختيارية لتحسين الموقع.')} <a href={url(locale,'privacy')}>{c('Privacy policy','سياسة الخصوصية')}</a></p>
     <div>
-      <button type="button" class="btn btn-navy" data-analytics="allow">{c('Allow analytics','السماح بالتحليلات')}</button>
-      <button type="button" class="btn" data-analytics="decline">{c('Decline analytics','رفض التحليلات')}</button>
+      <button type="button" class="btn btn-navy" data-analytics="allow">{c('Allow','السماح')}</button>
+      <button type="button" class="btn" data-analytics="decline">{c('Decline','الرفض')}</button>
     </div>
   </section>
 </>}
 
 <style>
-  .analytics-choice{margin:12px auto;width:min(100% - 32px,1240px);background:white;border:1px solid var(--line);border-radius:8px;padding:18px}
-  .analytics-choice h2{font-size:20px;margin-block:0 5px}
-  .analytics-choice p{font-size:14px;margin-block-end:12px}
-  .analytics-choice a{text-decoration:underline}
-  .analytics-choice button[data-analytics=decline]{border-color:var(--line)}
-  .analytics-choice div{display:flex;flex-wrap:wrap;gap:8px}
+  /* Floating consent card: overlays the page instead of pushing content down. */
+  .analytics-choice{position:fixed;z-index:10;inset-block-end:16px;inset-inline-start:16px;width:min(400px,calc(100% - 32px));background:white;border:1px solid var(--line);border-block-start:3px solid var(--gold);border-radius:10px;padding:18px 20px;box-shadow:0 12px 32px rgb(16 36 62 / .18);animation:consent-in .25s ease-out}
+  .analytics-choice[hidden]{display:none}
+  .analytics-choice h2{font-size:16px;margin-block:0 6px}
+  .analytics-choice p{font-size:14px;line-height:1.5;margin-block:0 14px;color:var(--muted)}
+  .analytics-choice a{text-decoration:underline;color:var(--ink)}
+  .analytics-choice div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .analytics-choice .btn{justify-content:center;min-height:44px}
+  .analytics-choice button[data-analytics=decline]{border:1px solid var(--navy);background:white;color:var(--navy)}
+  @media (max-width:640px){
+    .analytics-choice{inset-inline:0;inset-block-end:0;width:auto;border-radius:12px 12px 0 0;border-inline:0;border-block-end:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+    :global(html.consent-open .whatsapp){inset-block-end:calc(var(--consent-h,0px) + 12px)}
+  }
+  @keyframes consent-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.analytics-choice{animation:none}}
 </style>
 
 <script>
@@ -55,8 +64,17 @@ const c = (en:string, ar:string) => pick(locale,[en,ar])
       document.head.append(script)
     }
 
+    const root = document.documentElement
+    function sync() {
+      root.classList.toggle('consent-open', !panel!.hidden)
+      if (!panel!.hidden) root.style.setProperty('--consent-h', panel!.offsetHeight + 'px')
+    }
+    new ResizeObserver(sync).observe(panel)
+    new MutationObserver(sync).observe(panel, {attributes:true, attributeFilter:['hidden']})
+
     settings.hidden = false
     panel.hidden = decision === 'allow' || decision === 'decline'
+    sync()
     settings.addEventListener('click', () => {
       panel.hidden = false
       panel.querySelector('button')?.focus()
