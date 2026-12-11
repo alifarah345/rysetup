@@ -179,21 +179,21 @@ export const translations: Readonly<Record<string, readonly [string, string]>> =
     "了解服务",
     "Подробнее об услуге"
   ],
+  "We use optional analytics to improve the site.": [
+    "我们使用可选的网站分析来改进网站。",
+    "Мы используем необязательную аналитику, чтобы улучшать сайт."
+  ],
+  "Allow": [
+    "允许",
+    "Разрешить"
+  ],
+  "Decline": [
+    "拒绝",
+    "Отклонить"
+  ],
   "Analytics preferences": [
     "分析偏好设置",
     "Настройки аналитики"
-  ],
-  "Allow optional analytics to help us understand how the site is used.": [
-    "允许可选的网站分析，帮助我们了解网站的使用情况。",
-    "Разрешите необязательную аналитику, чтобы помочь нам понять, как используется сайт."
-  ],
-  "Allow analytics": [
-    "允许分析",
-    "Разрешить аналитику"
-  ],
-  "Decline analytics": [
-    "拒绝分析",
-    "Отклонить аналитику"
   ],
   "Where do you plan to operate?": [
     "您计划在哪里开展业务？",
