@@ -39,7 +39,7 @@ GitHub contains the website source, bilingual seed generator, Studio schema, and
 The handoff branch records the Studio editor registration and receiver diagnostic logging. The diagnostic ZIP was prepared locally during troubleshooting. The separate SMTP inquiry prototype remains in the local workspace. The live lead path uses Web3Forms.
 
 ## Launch checklist
-The live check on November 24, 2026 found temporary test words in the English Terms body. Search indexing is blocked by robots.txt and the sitemap has zero URLs. Remove the test words and verify the next automatic build before opening the site to search engines.
+The live check on December 11, 2026 found that robots.txt allows crawling and the sitemap lists 30 English and Arabic URLs. Recheck Google Search Console's live inspection before changing indexing settings. The earlier November 24 check had found temporary test words in the English Terms body; confirm they are gone on the live Terms page.
 
 1. Confirm the bilingual service and package offers in Sanity. Review the Privacy Policy and Terms with the owner and verify the live result after publishing.
 2. Add the WhatsApp number in Sanity once it is ready. Test the correct account and localized message in English and Arabic.
