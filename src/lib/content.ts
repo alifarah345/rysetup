@@ -1,7 +1,13 @@
-export const locales = ['en','ar'] as const
-export type Locale = typeof locales[number]
+import {translations} from './translations'
+
+export const languages = {en:'English',ar:'العربية','zh-Hans':'简体中文',ru:'Русский'}
+export type Locale = keyof typeof languages
+export const locales: readonly Locale[] = process.env.RY_EXTRA_LOCALES === 'true' ? ['en','ar','zh-Hans','ru'] : ['en','ar']
 export type Translation = readonly [string, string]
-export const pick = (locale: Locale, value: Translation) => value[locale === 'ar' ? 1 : 0]
+export const pick = (locale: Locale, value: Translation) => {
+  if (locale === 'en' || locale === 'ar') return value[locale === 'ar' ? 1 : 0]
+  return translations[value[0]]?.[locale === 'zh-Hans' ? 0 : 1] ?? value[0]
+}
 export const url = (locale: Locale, slug = '') => '/' + locale + '/' + (slug ? slug + '/' : '')
 export const isLive = () => process.env.RY_PUBLIC_RELEASE === 'true'
 

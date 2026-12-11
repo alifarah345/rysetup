@@ -1,5 +1,5 @@
 import {createClient} from '@sanity/client'
-import {isLive, type Locale} from './content'
+import {isLive, locales, type Locale} from './content'
 
 export interface EditorialPage {
   slug: string
@@ -19,12 +19,12 @@ interface EditorialContent {
 
 const requests = new Map<Locale, Promise<EditorialContent>>()
 
-function fetchContent(locale: Locale): Promise<EditorialContent> {
+async function fetchContent(locale: Locale): Promise<EditorialContent> {
   const projectId = process.env.SANITY_PROJECT_ID
   const dataset = process.env.SANITY_DATASET
   if (!projectId || !dataset) {
     if (isLive()) throw new Error('Release requires a configured CMS and approved content.')
-    return Promise.resolve({pages:[], faqs:[], settings:null})
+    return {pages:[], faqs:[], settings:null}
   }
   const drafts = import.meta.env.DEV && process.env.RY_CMS_DRAFTS === 'true'
   if (drafts && !process.env.SANITY_READ_TOKEN) throw new Error('Draft preview requires a server-side CMS token.')
@@ -32,22 +32,29 @@ function fetchContent(locale: Locale): Promise<EditorialContent> {
     projectId, dataset, apiVersion:'2025-02-19', useCdn:false,
     perspective:drafts ? 'drafts' : 'published', token:process.env.SANITY_READ_TOKEN,
   })
-  return client.fetch<EditorialContent>(`{
+  const content = await client.fetch<EditorialContent>(`{
     "pages": *[_type == "page" && (approved == true || $drafts) && defined(slug.current)] | order(slug.current asc){
       "slug": slug.current,
-      "title": select($locale == "ar" => ar.title, en.title),
-"intro": select($locale == "ar" => ar.intro, en.intro),
-"body": select($locale == "ar" => ar.body, en.body),
-"seoTitle": select($locale == "ar" => ar.seoTitle, en.seoTitle),
-"seoDescription": select($locale == "ar" => ar.seoDescription, en.seoDescription),
+      "title": select($locale == "ar" => ar.title, $locale == "zh-Hans" => zh.title, $locale == "ru" => ru.title, en.title),
+      "intro": select($locale == "ar" => ar.intro, $locale == "zh-Hans" => zh.intro, $locale == "ru" => ru.intro, en.intro),
+      "body": select($locale == "ar" => ar.body, $locale == "zh-Hans" => zh.body, $locale == "ru" => ru.body, en.body),
+      "seoTitle": select($locale == "ar" => ar.seoTitle, $locale == "zh-Hans" => zh.seoTitle, $locale == "ru" => ru.seoTitle, en.seoTitle),
+      "seoDescription": select($locale == "ar" => ar.seoDescription, $locale == "zh-Hans" => zh.seoDescription, $locale == "ru" => ru.seoDescription, en.seoDescription),
       serviceApproved
     },
     "faqs": *[_type == "faq" && (approved == true || $drafts)] | order(_createdAt asc){
-      "title": select($locale == "ar" => ar.title, en.title),
-      "intro": select($locale == "ar" => ar.intro, en.intro)
+      "title": select($locale == "ar" => ar.title, $locale == "zh-Hans" => zh.title, $locale == "ru" => ru.title, en.title),
+      "intro": select($locale == "ar" => ar.intro, $locale == "zh-Hans" => zh.intro, $locale == "ru" => ru.intro, en.intro)
     },
     "settings": *[_type == "siteSettings" && approved == true] | order(_updatedAt desc)[0]{whatsapp,email}
   }`, {locale,drafts})
+  return {
+    ...content,
+    pages:content.pages.map(page => ({
+      ...page,
+      body:page.body?.split(/\r?\n/).filter(line => !/^\s*`{3,}\s*$/.test(line)).join('\n').trim(),
+    })),
+  }
 }
 
 export function editorial(locale: Locale) {
@@ -68,4 +75,13 @@ export async function articleRoutes() {
   return [...new Set(en.pages
     .filter(page => isArticle(page.slug) && page.title && page.intro && arabic.has(page.slug))
     .map(page => page.slug))]
+}
+
+export async function articleLocales(slug: string) {
+  const results = await Promise.all(locales.map(async locale => ({
+    locale, page:(await editorial(locale)).pages.find(page => page.slug === slug),
+  })))
+  return results.filter(({locale,page}) =>
+    locale === 'en' || locale === 'ar' || (page?.title && page.intro && page.body),
+  ).map(({locale}) => locale)
 }

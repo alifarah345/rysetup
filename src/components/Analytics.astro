@@ -15,19 +15,15 @@ const c = (en:string, ar:string) => pick(locale,[en,ar])
       <button type="button" class="btn" data-analytics="decline">{c('Decline analytics','رفض التحليلات')}</button>
     </div>
   </section>
-  <div class="shell analytics-settings">
-    <button type="button" id="analytics-settings" aria-controls="analytics-choice" hidden>{c('Analytics preferences','تفضيلات التحليلات')}</button>
-  </div>
 </>}
 
 <style>
-  .analytics-choice{position:fixed;z-index:5;inset-inline:16px;inset-block-end:16px;margin-inline:auto;max-width:540px;background:white;border:1px solid var(--line);border-radius:8px;padding:18px;box-shadow:0 8px 30px #10243e22}
+  .analytics-choice{margin:12px auto;width:min(100% - 32px,1240px);background:white;border:1px solid var(--line);border-radius:8px;padding:18px}
   .analytics-choice h2{font-size:20px;margin-block:0 5px}
   .analytics-choice p{font-size:14px;margin-block-end:12px}
-  .analytics-choice a,.analytics-settings button{text-decoration:underline}
+  .analytics-choice a{text-decoration:underline}
   .analytics-choice button[data-analytics=decline]{border-color:var(--line)}
   .analytics-choice div{display:flex;flex-wrap:wrap;gap:8px}
-  .analytics-settings{padding-block-end:16px;font-size:13px}
 </style>
 
 <script>
@@ -87,7 +83,7 @@ const c = (en:string, ar:string) => pick(locale,[en,ar])
     window.addEventListener('ry:measurement', event => {
       const name = (event as CustomEvent<{name?:FunnelEvent}>).detail?.name
       if (decision !== 'allow' || !name || !funnelEvents.includes(name)) return
-      browser.dataLayer?.push({event:name,site_language:document.documentElement.lang === 'ar' ? 'ar' : 'en'})
+      browser.dataLayer?.push({event:name,site_language:document.documentElement.lang})
     })
   }
 </script>

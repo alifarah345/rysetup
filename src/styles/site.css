@@ -125,3 +125,13 @@ h3{font-size:18px;font-weight:850}
 }
 @media(max-width:320px){.service-grid{grid-template-columns:1fr}.brand-name{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+
+.language-picker{position:relative;font-size:13px;font-weight:750}
+.language-picker summary{display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;list-style:none}
+.language-picker summary::-webkit-details-marker{display:none}
+.language-picker ul{position:absolute;inset-inline-end:0;inset-block-start:100%;z-index:3;min-width:130px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px;margin-block-start:8px}
+.language-picker a{display:block;border-radius:3px;padding:8px 10px;white-space:nowrap}
+.language-picker a:hover,.language-picker a[aria-current=page]{background:var(--ivory)}
+.analytics-settings{display:block;margin-block-start:16px;font-size:13px;text-align:start;text-decoration:underline}
+[lang=zh-Hans]{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+[lang=ru] .hero h1{letter-spacing:-.045em}

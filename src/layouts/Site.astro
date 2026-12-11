@@ -5,17 +5,17 @@ import '../styles/site.css'
 import Analytics from '../components/Analytics.astro'
 import Brand from '../components/Brand.astro'
 import Icon from '../components/Icon.astro'
-import {isLive, pick, url, type Locale} from '../lib/content'
+import {isLive, languages, locales, pick, url, type Locale} from '../lib/content'
 interface Props {
   locale: Locale
   slug?: string
   title: string
   description: string
   whatsapp?: string
+  alternates?: readonly Locale[]
 }
-const {locale, slug = '', title, description, whatsapp} = Astro.props
+const {locale, slug = '', title, description, whatsapp, alternates = locales} = Astro.props
 const ar = locale === 'ar'
-const other = ar ? 'en' : 'ar'
 const copy = (en: string, arabic: string) => pick(locale, [en, arabic])
 const nav = [
   ['',copy('Home','الرئيسية')],
@@ -43,8 +43,7 @@ const whatsappUrl = whatsapp && /^[1-9][0-9]{7,14}$/.test(whatsapp)
     <meta name="description" content={description} />
     {!isLive() && <meta name="robots" content="noindex,nofollow" />}
     <link rel="canonical" href={new URL(url(locale,slug), Astro.site)} />
-    <link rel="alternate" hreflang={locale} href={new URL(url(locale,slug), Astro.site)} />
-    <link rel="alternate" hreflang={other} href={new URL(url(other,slug), Astro.site)} />
+    {alternates.map(language => <link rel="alternate" hreflang={language} href={new URL(url(language,slug), Astro.site)} />)}
     <link rel="alternate" hreflang="x-default" href={new URL(url('en',slug), Astro.site)} />
     <title>{title} | {copy('Rukn Al Yaqeen','ركن اليقين')}</title>
   </head>
@@ -58,19 +57,23 @@ const whatsappUrl = whatsapp && /^[1-9][0-9]{7,14}$/.test(whatsapp)
           {nav.map(([path,label]) => <a href={url(locale,path)} aria-current={slug === path ? 'page' : undefined}>{label}</a>)}
         </nav>
         <div class="header-actions">
-          <a class="lang" href={url(other,slug)} lang={other} hreflang={other}><Icon name="globe" size={17} />{ar ? 'English' : 'العربية'}</a>
+          <details class="language-picker">
+            <summary aria-label={copy('Language','اللغة')}><Icon name="globe" size={17} />{languages[locale]}</summary>
+            <ul>{locales.map(language => <li><a href={url(language,alternates.includes(language) ? slug : '')} lang={language} aria-current={language === locale ? 'page' : undefined}>{languages[language]}</a></li>)}</ul>
+          </details>
           <a class="btn btn-navy header-cta" href={url(locale,'contact')}>{copy('Free Consultation','استشارة مجانية')} <Icon name="diagonal" size={16} /></a>
         </div>
       </div>
     </header>
+    <Analytics locale={locale} />
     <main id="main" tabindex="-1"><slot /></main>
     <footer class="site-footer">
       <div class="shell foot-inner">
         <a href={url(locale)} class="brand-link"><Brand locale={locale} /></a>
         <nav aria-label={copy('Footer navigation','روابط التذييل')}>{footer.map(([path,label]) => <a href={url(locale,path)}>{label}</a>)}</nav>
       </div>
+      <button type="button" id="analytics-settings" class="analytics-settings shell" aria-controls="analytics-choice" hidden>{copy('Analytics preferences','تفضيلات التحليلات')}</button>
     </footer>
-    <Analytics locale={locale} />
     {whatsappUrl && <a class="whatsapp" href={whatsappUrl} data-track="whatsapp_click"><Icon name="chat" /> WhatsApp</a>}
   </body>
 </html>

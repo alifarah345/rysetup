@@ -43,12 +43,14 @@ export async function leadPreview(req, res, next) {
     const interest = data.get('interest')
     const locale = data.get('locale')
     const source = data.get('source') || ''
+    const phone = data.get('phone') || ''
     const message = data.get('message') || ''
     const quiz = data.get('quiz') || ''
     if (!name || name.length > 100 || !email || email.length > 254 ||
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-        !interests.has(interest) || !['en','ar'].includes(locale) ||
-        !/^\/(en|ar)\/[a-z/-]+\/$/.test(source) || !source.startsWith('/' + locale + '/') ||
+        (phone && !/^[+][1-9][0-9]{6,14}$/.test(phone)) ||
+        !interests.has(interest) || !['en','ar','zh-Hans','ru'].includes(locale) ||
+        !/^\/(en|ar|zh-Hans|ru)\/[a-z/-]+\/$/.test(source) || !source.startsWith('/' + locale + '/') ||
         message.length > 1000 || (quiz && !/^(local|remote|unknown)\.(client|trade|other)\.(yes|no|unsure)$/.test(quiz)) ||
         data.get('consent') !== 'yes' || data.get('website')) {
       return respond(res, 422)
