@@ -1,0 +1,14 @@
+# Permanent redirects for rysetup.com (served by Hostinger from public_html).
+# Rules apply only to rysetup.com and www.rysetup.com, so subdomains that
+# live in subfolders of public_html (such as cms.rysetup.com) are unaffected.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Bare home address on either host -> English home page, in one hop.
+  RewriteCond %{HTTP_HOST} ^(www\.)?rysetup\.com$ [NC]
+  RewriteRule ^$ https://rysetup.com/en/ [R=301,L]
+
+  # www.rysetup.com -> rysetup.com, keeping the path and query string.
+  RewriteCond %{HTTP_HOST} ^www\.rysetup\.com$ [NC]
+  RewriteRule ^(.*)$ https://rysetup.com/$1 [R=301,L]
+</IfModule>
